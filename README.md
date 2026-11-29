@@ -30,6 +30,10 @@ counterpart of MobaXterm in the style of htop, btop and lazydocker.
   checking is used and unknown keys are confirmed in a dialog.
 - **Tabs** for every open session, unlimited in number, switchable with mouse
   and keyboard, scrollable when they do not fit.
+- **Duplicate session**: right-click a tab or a terminal pane and choose
+  *Duplicate session* (or press Shift+T in command mode) to open another,
+  independent connection to the same server in a new tab. A password typed
+  for the original connection is reused, so no second prompt appears.
 - **Split screen** with 1, 2 (side by side or stacked), 3 or 4 (2x2)
   terminals, resizable with the mouse or keyboard, maximize/restore, remove
   pane, all without restarting sessions.
@@ -62,10 +66,10 @@ Ready-made packages for amd64 and arm64 are attached to every
 
 ```sh
 # Debian / Ubuntu (also WSL)
-sudo apt install ./ssh-manager_1.0.0_amd64.deb
+sudo apt install ./ssh-manager_1.1.0_amd64.deb
 
 # any other distribution
-tar -xzf ssh-manager_1.0.0_linux_amd64.tar.gz
+tar -xzf ssh-manager_1.1.0_linux_amd64.tar.gz
 sudo install -m755 ssh-manager /usr/local/bin/
 ```
 
@@ -80,9 +84,9 @@ cd SSH_Manager
 make build                    # -> build/ssh-manager (static binary)
 make test                     # run the tests
 sudo make install             # -> /usr/local/bin/ssh-manager
-make deb                      # -> dist/ssh-manager_1.0.0_amd64.deb
+make deb                      # -> dist/ssh-manager_1.1.0_amd64.deb
 make deb VERSION=1.1.0 GOARCH=arm64   # other version / architecture
-sudo apt install ./dist/ssh-manager_1.0.0_amd64.deb
+sudo apt install ./dist/ssh-manager_1.1.0_amd64.deb
 ```
 
 On Ubuntu/Debian/WSL, Go can be installed with `sudo apt install golang-go`
@@ -95,8 +99,8 @@ a version tag and the workflow tests the code, builds the `.deb` and `.tar.gz`
 packages for amd64 and arm64 and attaches them to a new release:
 
 ```sh
-git tag v1.0.0
-git push origin v1.0.0
+git tag v1.1.0
+git push origin v1.1.0
 ```
 
 ## Usage
@@ -122,6 +126,7 @@ Default command-mode keys:
 | Shift+X | remove pane (session keeps running) | U | upload files (SCP) |
 | T | transfers | W | close session |
 | R | reconnect | Shift+D | disconnect |
+| Shift+T | duplicate active session (new tab) | | |
 | B | show / hide sidebar | < / > | sidebar width |
 | PgUp / PgDn | scrollback | Y / P | copy selection / paste |
 | ? or F1 | help | Q | quit |

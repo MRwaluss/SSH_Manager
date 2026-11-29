@@ -388,6 +388,7 @@ func (a *App) openTabMenu(t *tabs.Tab, x, y int) {
 	}
 	running := t.Conn.Running()
 	items := []menuItem{
+		{label: "Duplicate session", enabled: true, action: func() { a.duplicateTab(t) }},
 		{label: "Upload files (SCP)", enabled: true, action: func() { a.openUploadDialog() }},
 		{label: "Reconnect", enabled: true, action: func() { a.reconnectTab(t) }},
 		{label: "Disconnect", enabled: running, action: func() { a.disconnectTab(t) }},
@@ -409,6 +410,7 @@ func (a *App) openPaneMenu(t *tabs.Tab, x, y int) {
 		{label: "Paste", enabled: has && a.clip != "", action: func() {
 			t.Conn.Write(vt.EncodePaste(t.Term.InputModes(), []byte(a.clip)))
 		}},
+		{label: "Duplicate session", enabled: has, action: func() { a.duplicateTab(t) }},
 		{label: "Upload files (SCP)", enabled: has, action: func() { a.openUploadDialog() }},
 		{label: "Reconnect", enabled: has, action: func() { a.reconnectTab(t) }},
 		{label: "Disconnect", enabled: has && t.Conn.Running(), action: func() { a.disconnectTab(t) }},

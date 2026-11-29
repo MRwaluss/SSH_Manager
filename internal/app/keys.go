@@ -107,6 +107,8 @@ func (a *App) doAction(act string) {
 		} else if a.tabs.Len() > 0 {
 			a.cmdMode = false
 		}
+	case config.ActDuplicateTab:
+		a.duplicateTab(t)
 	case config.ActDisconnect:
 		if t != nil {
 			a.disconnectTab(t)

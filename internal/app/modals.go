@@ -363,6 +363,7 @@ func newHelp(a *App) *helpView {
 		config.ActTransfers: "Transfers", config.ActSidebarUp: "Sidebar: previous session", config.ActSidebarDown: "Sidebar: next session",
 		config.ActConnect: "Connect selected session", config.ActEdit: "Edit selected session", config.ActDuplicate: "Duplicate selected session",
 		config.ActDelete: "Delete selected session", config.ActDisconnect: "Disconnect active session",
+		config.ActDuplicateTab: "Duplicate active session (new tab)",
 		config.ActSidebarWider: "Sidebar wider", config.ActSidebarNarrow: "Sidebar narrower",
 		config.ActGrowWidth: "Grow pane width", config.ActShrinkWidth: "Shrink pane width",
 		config.ActGrowHeight: "Grow pane height", config.ActShrinkHeight: "Shrink pane height",

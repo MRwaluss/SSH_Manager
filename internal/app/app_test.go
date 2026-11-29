@@ -622,3 +622,91 @@ func TestHelpers(t *testing.T) {
 		t.Error("selection contains")
 	}
 }
+
+func TestDuplicateSessionFromTabMenu(t *testing.T) {
+	a, _ := newTestApp(t)
+	s := addSession(t, a, "PW", "pw.test", session.AuthPassword)
+	a.connectSession(s)
+	pump(t, a, "prompt", func() bool { _, ok := a.topModal().(*promptDialog); return ok })
+	typeKeys(a, "pw123\r")
+	orig := a.activeTab()
+	pump(t, a, "connected", func() bool { return orig.Status() == sshconn.StatusConnected })
+	waitPrompt(t, a, orig.ID)
+	typeKeys(a, "echo original-tab\r")
+	pump(t, a, "output", func() bool { return strings.Contains(orig.Term.ScreenText(), "\noriginal-tab") })
+
+	// Right-click the tab and choose "Duplicate session".
+	screenText(a)
+	tb := a.geo.tabItems[0]
+	typeKeys(a, sgr(2, tb.r.X+2, tb.r.Y, true))
+	m, ok := a.topModal().(*menu)
+	if !ok {
+		t.Fatalf("tab menu not open: %T", a.topModal())
+	}
+	idx := -1
+	for i, it := range m.items {
+		if it.label == "Duplicate session" {
+			idx = i
+		}
+	}
+	if idx < 0 || !m.items[idx].enabled {
+		t.Fatal("Duplicate session missing from the tab menu")
+	}
+	m.activate(a, idx)
+	if a.tabs.Len() != 2 {
+		t.Fatalf("tabs: %d", a.tabs.Len())
+	}
+	dup := a.activeTab()
+	if dup == orig || dup.Session.ID != orig.Session.ID {
+		t.Fatal("duplicate must be a new tab of the same saved session")
+	}
+	// The password entered for the first tab is reused: no new prompt.
+	pump(t, a, "duplicate connected", func() bool { return dup.Status() == sshconn.StatusConnected })
+	if _, ok := a.topModal().(*promptDialog); ok {
+		t.Error("duplicate asked for the password again")
+	}
+	if connPID(dup.Conn) == connPID(orig.Conn) {
+		t.Error("duplicate must use its own connection")
+	}
+	if strings.Contains(dup.Term.ScreenText(), "original-tab") {
+		t.Error("duplicate shares the terminal of the original")
+	}
+	if orig.Status() != sshconn.StatusConnected {
+		t.Error("original session affected")
+	}
+}
+
+func TestDuplicateSessionFromPaneMenuFillsEmptyPane(t *testing.T) {
+	a, _ := newTestApp(t)
+	a.connectSession(addSession(t, a, "A", "a.host", session.AuthAgent))
+	orig := a.activeTab()
+	pump(t, a, "connected", func() bool { return orig.Status() == sshconn.StatusConnected })
+	a.lay.Set(layout.SideBySide, []string{orig.ID, ""})
+	a.lay.Active = 0
+	screenText(a)
+	in := a.geo.inners[0]
+	typeKeys(a, sgr(2, in.X+3, in.Y+3, true))
+	m, ok := a.topModal().(*menu)
+	if !ok {
+		t.Fatalf("pane menu not open: %T", a.topModal())
+	}
+	for i, it := range m.items {
+		if it.label == "Duplicate session" {
+			m.activate(a, i)
+		}
+	}
+	if a.tabs.Len() != 2 {
+		t.Fatalf("tabs %d", a.tabs.Len())
+	}
+	dup := a.tabs.Get(1)
+	if a.lay.Panes[0] != orig.ID || a.lay.Panes[1] != dup.ID || a.lay.Active != 1 {
+		t.Fatalf("panes %v active %d", a.lay.Panes, a.lay.Active)
+	}
+	// Keyboard shortcut in command mode duplicates the active session too.
+	pump(t, a, "dup connected", func() bool { return dup.Status() == sshconn.StatusConnected })
+	a.cmdMode = true
+	typeKeys(a, "T")
+	if a.tabs.Len() != 3 {
+		t.Fatalf("shortcut: tabs %d", a.tabs.Len())
+	}
+}

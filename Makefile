@@ -1,5 +1,5 @@
 # ssh-manager build file
-VERSION ?= 1.0.0
+VERSION ?= 1.1.0
 GOARCH  ?= $(shell go env GOARCH)
 BIN     := build/ssh-manager
 LDFLAGS := -s -w -X main.Version=$(VERSION)

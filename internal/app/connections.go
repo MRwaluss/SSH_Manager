@@ -317,3 +317,27 @@ func (a *App) cancelPrompts(tabID string) {
 		}
 	}
 }
+
+// duplicateTab opens another, independent connection to the same server as
+// tab t, in a new tab. In a split layout the new session goes into an empty
+// pane when there is one, otherwise it replaces the active pane (the
+// original session keeps running in its tab).
+func (a *App) duplicateTab(t *tabs.Tab) {
+	if t == nil {
+		return
+	}
+	s := t.Session
+	if saved, ok := a.store.Get(s.ID); ok {
+		s = *saved // pick up edits made since the tab was opened
+	}
+	if len(a.lay.Panes) > 1 {
+		for i, id := range a.lay.Panes {
+			if id == "" {
+				a.lay.Active = i
+				break
+			}
+		}
+	}
+	nt := a.openTab(&s)
+	a.notify(fmt.Sprintf("Duplicated %s in a new tab", nt.Session.Name), msgInfo)
+}

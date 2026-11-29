@@ -161,7 +161,16 @@ else
 fi
 key Escape
 
-echo "== 5. persistence"
+echo "== 5. duplicate session from the tab context menu"
+tabrow=$(screen | sed -n 2p)
+tabx=$(awk -v l="$tabrow" 'BEGIN{print index(l,"●")}')
+raw "\033[<2;$((tabx+2));2M\033[<2;$((tabx+2));2m"
+check "tab menu offers Duplicate session" "Duplicate session"
+key Enter
+waitfor "5 connected" 10 && ok "duplicate opens an extra connection" || bad "duplicate" "$(screen)"
+key C-Space; key Escape
+
+echo "== 6. persistence"
 key C-Space; key q; sleep 0.3; key y; sleep 1
 start_app
 check "saved sessions survive a restart" "Local VM"

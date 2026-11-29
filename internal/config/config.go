@@ -151,6 +151,7 @@ const (
 	ActDuplicate     = "duplicate_session"
 	ActDelete        = "delete_session"
 	ActDisconnect    = "disconnect"
+	ActDuplicateTab  = "duplicate_tab"
 	ActSidebarWider  = "sidebar_wider"
 	ActSidebarNarrow = "sidebar_narrower"
 	ActGrowWidth     = "pane_grow_width"
@@ -194,6 +195,7 @@ func DefaultKeys() map[string]string {
 		ActDuplicate:     "d",
 		ActDelete:        "delete",
 		ActDisconnect:    "D",
+		ActDuplicateTab:  "T",
 		ActSidebarWider:  ">",
 		ActSidebarNarrow: "<",
 		ActGrowWidth:     "L",
