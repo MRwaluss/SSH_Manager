@@ -1,0 +1,32 @@
+.TH SSH-MANAGER 1 "2026" "ssh-manager" "User Commands"
+.SH NAME
+ssh-manager \- terminal SSH session manager
+.SH SYNOPSIS
+.B ssh-manager
+[\fB\-\-version\fR | \fB\-\-paths\fR | \fB\-\-help\fR]
+.SH DESCRIPTION
+Terminal user interface for saved SSH sessions with tabs, split screen
+(up to four interactive terminals) and SCP uploads. It runs the native
+OpenSSH client on a pseudo terminal, so host key checking, known_hosts,
+~/.ssh/config and ssh-agent behave exactly as with plain ssh.
+.PP
+In TERMINAL mode every key goes to the active session. Press
+\fBCtrl+Space\fR to enter COMMAND mode, then \fB?\fR for the list of
+shortcuts. Esc returns to TERMINAL mode.
+.SH FILES
+.TP
+.I ~/.config/ssh-manager/config.yaml
+Preferences and key bindings.
+.TP
+.I ~/.config/ssh-manager/sessions.yaml
+Saved sessions (no secrets).
+.TP
+.I ~/.local/state/ssh-manager/
+Last used layout and log file.
+.PP
+Passwords and key passphrases are stored in the system keyring through the
+Secret Service API (secret-tool), never in files.
+.SH SEE ALSO
+.BR ssh (1),
+.BR scp (1),
+.BR secret-tool (1)

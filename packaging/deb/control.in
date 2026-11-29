@@ -1,0 +1,18 @@
+Package: ssh-manager
+Version: @VERSION@
+Section: net
+Priority: optional
+Architecture: @ARCH@
+Installed-Size: @SIZE@
+Depends: openssh-client (>= 1:8.4)
+Recommends: libsecret-tools
+Suggests: gnome-keyring | keepassxc, xclip | wl-clipboard
+Maintainer: ssh-manager maintainers <ssh-manager@users.noreply.github.com>
+Homepage: https://github.com/MRwaluss/SSH_Manager
+Description: terminal SSH session manager (TUI) inspired by MobaXterm
+ ssh-manager is a fast, keyboard and mouse driven terminal user interface
+ for managing SSH connections: saved sessions, tabs, split screen with up
+ to four fully interactive terminals (htop, vim, tmux, mc work as usual)
+ and SCP uploads with progress. It uses the native OpenSSH client, honours
+ known_hosts and ~/.ssh/config, and keeps passwords in the system keyring
+ (Secret Service) instead of configuration files.

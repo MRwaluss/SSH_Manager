@@ -1,0 +1,4 @@
+# Keep Unix line endings for files used on Linux, also in Windows checkouts.
+* text=auto eol=lf
+*.deb binary
+*.gz binary

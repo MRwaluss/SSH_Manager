@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+      - name: Vet
+        run: make vet
+      - name: Unit and application tests (race detector)
+        run: make race
+      - name: Short fuzzing of the terminal emulator
+        run: go test -run XXX -fuzz FuzzWrite -fuzztime 20s ./internal/vt
+      - name: Build
+        run: make build
+      - name: End-to-end tests against a real sshd
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y openssh-server tmux htop vim
+          make integration

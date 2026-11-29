@@ -1,0 +1,9 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: ssh-manager
+Source: https://github.com/MRwaluss/SSH_Manager
+
+Files: *
+Copyright: 2026 ssh-manager authors
+License: all-rights-reserved
+ No license has been chosen for this project yet. All rights are reserved by
+ the authors until a license is added to the repository.

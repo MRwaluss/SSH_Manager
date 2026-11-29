@@ -1,0 +1,36 @@
+name: Release
+
+# Push a tag like v1.0.0 to build the packages and publish a GitHub release.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+      - name: Test
+        run: make test
+      - name: Build packages
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          for arch in amd64 arm64; do
+            make deb VERSION="$VERSION" GOARCH="$arch"
+            tar -C build -czf "dist/ssh-manager_${VERSION}_linux_${arch}.tar.gz" ssh-manager
+          done
+          (cd dist && sha256sum * > SHA256SUMS)
+          ls -la dist
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --title "ssh-manager $GITHUB_REF_NAME" \
+            --notes "Install on Debian/Ubuntu: \`sudo apt install ./ssh-manager_${GITHUB_REF_NAME#v}_amd64.deb\`. Other distributions: extract the tar.gz and copy \`ssh-manager\` to a directory in PATH. Requires OpenSSH client 8.4+."
